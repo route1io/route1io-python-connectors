@@ -95,7 +95,7 @@ def connect_to_s3(aws_access_key_id: str, aws_secret_access_key: str, region_nam
     return s3
 
 def upload_to_s3(s3, bucket: str, filename: Union[str, Sequence[str]],
-                 key: Union[str, Sequence[str]] = None) -> None:
+                 key: Union[str, Sequence[str]] = None, **kwargs) -> None:
     """Uploads a file to AWS s3 bucket
 
     Parameters
@@ -108,13 +108,17 @@ def upload_to_s3(s3, bucket: str, filename: Union[str, Sequence[str]],
         Name of s3 bucket to upload file to
     key : str (optional)
         Remote filename to upload file as
+    **kwargs
+        Additional options passed to each S3 client upload_file call,
+        e.g. ExtraArgs={"ContentType": "text/csv"} or Callback=progress.
     """
     filename_to_key_map = _create_filename_key_map(filename, key, filename_required=True)
     for s3_key, local_fname in filename_to_key_map.items():
         s3.upload_file(
             Filename=local_fname,
             Bucket=bucket,
-            Key=s3_key
+            Key=s3_key,
+            **kwargs
         )
 
 def download_from_s3(s3, bucket: str, key: str, filename: str = None) -> List[str]:
